@@ -73,9 +73,6 @@ async function collectAndSaveData() {
         }
         await checkDBConnection(); 
         
-        let kakaoCallCount = 0;
-        let googleCallCount = 0;
-
         for (const point of seoulGridPoints) {
             const { x, y } = point;
             console.log(`기준 좌표 탐색 시작 [X: ${x}, Y: ${y}] ===`);
