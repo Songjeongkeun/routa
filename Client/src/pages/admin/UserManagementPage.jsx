@@ -18,6 +18,21 @@ export default function UserManagementPage() {
   const [loadError, setLoadError] = useState("")
   const [statusFilter, setStatusFilter] = useState("")
   const [totalFiltered, setTotalFiltered] = useState(0)
+  const [isCollecting, setIsCollecting] = useState(false)
+
+  async function handleCollectPlaces() {
+    const ok = window.confirm("카카오/구글 API로 장소 데이터를 수집합니다. API 호출량이 많아 시간이 오래 걸려요. 시작할까요?")
+    if (!ok) return
+    setIsCollecting(true)
+    try {
+      const result = await collectPlaces()
+      window.alert(result.message)
+    } catch (error) {
+      window.alert(error.message)
+    } finally {
+      setIsCollecting(false)
+    }
+  }
 
   useEffect(() => {
     let active = true
