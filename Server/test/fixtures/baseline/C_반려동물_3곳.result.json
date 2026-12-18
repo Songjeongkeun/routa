@@ -1,0 +1,78 @@
+{
+  "name": "C_반려동물_3곳",
+  "description": "반려동물 여행, 필수 장소 3곳, 점심 주변 음식점 (DB에 반려동물 허용 장소가 0곳이라 실패 경로 확인용)",
+  "mode": "replay",
+  "payload": {
+    "tripType": "PET",
+    "date": "2027-01-14",
+    "startTime": "10:00",
+    "endTime": "18:00",
+    "themes": [],
+    "selectedPlaces": [
+      {
+        "placeId": 1491188550,
+        "stayMinutes": 90
+      },
+      {
+        "placeId": 1328491849,
+        "stayMinutes": 60
+      },
+      {
+        "placeId": 17567737,
+        "stayMinutes": 60
+      }
+    ],
+    "mealModes": {
+      "lunch": "NEARBY",
+      "dinner": "SKIP"
+    },
+    "mealTimes": {
+      "lunch": "12:30"
+    }
+  },
+  "durationMs": 3099,
+  "dbQueries": 20,
+  "http": {
+    "total": 0,
+    "byHost": {}
+  },
+  "missingReplays": [],
+  "error": {
+    "status": 422,
+    "message": "선택한 일정은 운영 조건 또는 종료 시간 안에 배치할 수 없습니다.",
+    "conflicts": [
+      {
+        "code": "NO_FEASIBLE_ROUTE",
+        "message": "선택한 장소·식사 시간·영업시간 조건으로는 추천 경로를 만들지 못했습니다."
+      },
+      {
+        "code": "NO_FEASIBLE_ROUTE",
+        "message": "선택한 장소와 식사 조건을 만족하는 경로를 찾지 못했습니다."
+      },
+      {
+        "code": "PET_NOT_ALLOWED",
+        "placeId": "17567737",
+        "placeName": "국회의사당 식물원",
+        "message": "국회의사당 식물원은(는) 반려동물 동반이 불가능합니다."
+      },
+      {
+        "code": "PET_NOT_ALLOWED",
+        "placeId": "1328491849",
+        "placeName": "여의도 인증센터",
+        "message": "여의도 인증센터은(는) 반려동물 동반이 불가능합니다."
+      },
+      {
+        "code": "PET_NOT_ALLOWED",
+        "placeId": "1491188550",
+        "placeName": "선유도공원 조류전망대",
+        "message": "선유도공원 조류전망대은(는) 반려동물 동반이 불가능합니다."
+      },
+      {
+        "code": "NEARBY_MEAL_NOT_FOUND",
+        "message": "점심 시간에 이용 가능한 주변 음식점을 2km 안에서 찾지 못했습니다. 지정 음식점을 선택하거나 식사를 제외해 주세요."
+      }
+    ]
+  },
+  "result": null,
+  "itineraries": []
+}
