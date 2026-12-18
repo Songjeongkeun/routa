@@ -1,6 +1,7 @@
 import * as adminService from "./admin.service.mjs"
-// kakakoAPI 불러오기
-import { collectAndSaveData } from "../../providers/kakakoAPI.mjs"
+// 관리자 화면의 "장소 수집" 버튼이 실행하는 수집 작업
+import { collectAndSaveData } from "../../providers/placeCollector.mjs"
+import { logError } from "../../utils/logger.mjs"
 
 // <========================================
 // isCollecting : 이미 돌아가는 중에 버튼을 또 눌러서 중복 실행되는 것을 막아준다.
@@ -15,7 +16,7 @@ export async function collectPlaces(req, res) {
     res.status(202).json({ success: true, message: "장소 데이터 수집을 시작했습니다. 서버 콘솔에서 진행 상황을 확인하세요." })
 
     collectAndSaveData()
-        .catch((error) => console.error("장소 데이터 수집 실패:", error))
+        .catch((error) => logError("admin/장소 데이터 수집", error, { requestId: req.requestId }))
         .finally(() => { isCollecting = false })
 }
 // ========================================>
@@ -26,7 +27,7 @@ export async function getUserStats(req, res) {
         const stats = await adminService.getUserStats()
         return res.status(200).json(stats)
     } catch (error) {
-        console.error("관리자 통계 조회 오류: ", error)
+        logError("admin/통계 조회", error, { requestId: req.requestId })
         return res.status(500).json({ message: "통계를 불러오지 못했습니다." })
     }
 }
@@ -43,7 +44,7 @@ export async function getUsers(req, res) {
         const { users, total } = await adminService.getUsers({ page, pageSize, status })
         return res.status(200).json({ users, total })
     } catch (error) {
-        console.error("유저 목록 조회 오류: ", error)
+        logError("admin/유저 목록 조회", error, { requestId: req.requestId })
         return res.status(500).json({ message: "유저 목록을 불러오지 못했습니다." })
     }
 }
@@ -57,7 +58,7 @@ export async function updateUserStatus(req, res) {
         return res.status(200).json({ userId: updated.user_id, accountStatus: updated.account_status })
     } catch (error) {
         const status = error.status ?? 500
-        if (status >= 500) console.error("유저 상태 변경 오류: ", error)
+        if (status >= 500) logError("admin/유저 상태 변경", error, { requestId: req.requestId })
         return res.status(status).json({ message: error.status ? error.message : "상태 변경에 실패했습니다." })
     }
 }

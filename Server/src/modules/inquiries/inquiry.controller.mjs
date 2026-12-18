@@ -7,6 +7,7 @@ import * as inquiryService from "./inquiry.service.mjs";
 
 
 import { ServiceError } from "./inquiry.service.mjs";
+import { logError } from "../../utils/logger.mjs";
 
 // 공통 응답 형식 
 function ok(res, data) {
@@ -23,7 +24,7 @@ function handleError(res, error) {
       message: error.message,
     });
   }
-  console.error(error);
+  logError("inquiries", error, { requestId: res.req?.requestId });
   return res.status(500).json({ success: false, message: "서버 오류가 발생했습니다." });
 }
 
