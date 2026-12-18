@@ -58,10 +58,11 @@ routa/
 │   │   ├── app.mjs                 # Express 미들웨어와 API 라우터 등록
 │   │   ├── config.mjs              # 환경 변수 검증과 설정
 │   │   └── server.mjs              # DB 연결 후 서버 실행
-│   ├── test/                       # 추천 계산·입력 검증 테스트
+│   ├── scripts/                    # 추천 기준값 기록 스크립트 (record-baseline.mjs)
+│   ├── test/                       # 추천 기준값·계산 규칙·입력 검증 테스트
 │   └── package.json
 ├── database/                       # 초기 스키마 SQL
-├── docs/                           # 기획·인수인계·발표 자료
+├── docs/                           # 기획·인수인계·발표 자료, 리팩토링 기록(docs/refactoring/)
 ├── .env.example                    # 환경 변수 예시
 ├── PROJECT_STRUCTURE.md            # 상세 구조 안내
 └── README.md
@@ -79,13 +80,13 @@ routa/
 Router → Middleware → Controller → Service → Repository → PostgreSQL
 ```
 
-`recommendations`는 여행 계획을 바탕으로 세 종류의 코스를 계산하고, `itineraries`는 생성된 코스의 조회·편집·저장을 담당한다. 일정 수정 요청은 서버에서 이동 시간과 운영·식사 제약을 다시 검증한다.
+`recommendations`는 여행 계획을 바탕으로 세 종류의 코스를 계산한다. 계산 본체는 `recommendations/engine/`에 입력 정리, 방문 순서 탐색(Branch-and-Bound), 이동 구간 조회, 식사 시간 계산 등 역할별 파일로 나뉘어 있다. `itineraries`는 생성된 코스의 조회·편집·저장을 담당한다. 일정 수정 요청은 서버에서 이동 시간과 운영·식사 제약을 다시 검증한다.
 
 ## 실행 방법
 
 ### 1. 사전 준비
 
-- Node.js LTS와 npm이 필요하다.
+- Node.js LTS와 npm이 필요하다. 서버 테스트는 `mock.module`을 쓰므로 Node.js 22.3 이상이 필요하다.
 - PostgreSQL 호환 데이터베이스와 외부 API 키가 필요하다.
 - `Client`, `Server` 폴더명은 대소문자를 구분한다.
 
@@ -156,7 +157,7 @@ npm --prefix Client run dev
 ## 검증 명령
 
 ```bash
-# 백엔드 문법 검사와 테스트
+# 백엔드 문법 검사와 테스트 (DB·외부 API 없이 실행)
 npm --prefix Server run check
 npm --prefix Server test
 
@@ -165,11 +166,32 @@ npm --prefix Client run lint
 npm --prefix Client run build
 ```
 
+`npm --prefix Server test`의 추천 기준값 테스트는 미리 기록해 둔 DB 조회 결과와 경로 응답으로 추천을 다시 계산해, 기록된 코스와 똑같은지 비교한다. 추천 결과를 일부러 바꾸는 수정을 했다면 기준값을 다시 기록해야 한다. 방법은 [기준 기록 문서](./docs/refactoring/00_baseline.md)에 있다.
+
+## 리팩토링 기록 (2026-12)
+
+프로젝트가 끝난 뒤, 동작은 그대로 두고 코드 구조를 정리했다. 단계별 기록은 [docs/refactoring](./docs/refactoring/README.md)에 있다.
+
+| 항목 | 전 | 후 |
+| --- | --- | --- |
+| 추천 계산 테스트 | 없음 (전체 테스트 4개) | 15개 (전체 19개, DB·외부 API 없이 약 1.5초) |
+| 추천 서비스 파일 | `recommendation.service.mjs` 1,481줄 | 169줄 + `engine/` 9개 파일 (가장 큰 파일 611줄) |
+| 추천 결과 화면 | `CourseResultPage.jsx` 924줄, CSS 1,170줄 한 파일 | 517줄 + 컴포넌트 8개, CSS 영역별 8개 파일 |
+| 지도 컴포넌트 | `KakaoCourseMap.jsx` 608줄 | 262줄 + 좌표 계산·그리기 파일 2개 |
+| 600줄이 넘는 소스 파일 | 4개 | 1개 (611줄) |
+| 화면 소스 (`Client/src`, 이미지 제외) | 126개 파일, 12,475줄 | 100개 파일, 11,791줄 (빈 파일·안 쓰는 파일 41개 삭제) |
+| 서버 `console` 직접 출력 | 33곳 | 1곳 (나머지는 공용 로그 함수) |
+| 저장소에 올라간 임시 파일·개인 데이터 | 임시 파일 5개, 프로필 사진 2개 | 0개 |
+
+- 추천 결과가 바뀌지 않았는지는 리팩토링 전에 기록한 기준값 테스트로, 화면이 바뀌지 않았는지는 전후 화면의 HTML과 빌드된 CSS를 비교해 확인했다.
+- 정리하면서 찾은 기존 버그 1개(이메일 로그인 500 오류)를 고쳤다.
+
 ## 문서
 
 - [프로젝트 구조 안내](./PROJECT_STRUCTURE.md)
+- [리팩토링 기록](./docs/refactoring/README.md)
 - [여행 계획·추천 경로 구현 인수인계](./docs/ROUTA_여행계획_추천경로_구현_인수인계.md)
-- [경로 탐색 발표 가이드](./docs/route-recommendation-presentation-guide.md)
+- [경로 탐색 발표 가이드](./docs/presentation/route-recommendation-presentation-guide.md)
 
 ## 보안 유의사항
 
