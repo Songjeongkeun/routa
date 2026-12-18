@@ -1,0 +1,80 @@
+@media (max-width: 980px) {
+  .course-title-row,
+  .course-main-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .course-title-actions {
+    padding-top: 0;
+  }
+
+  .summary-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .summary-stat:nth-child(3) {
+    border-left: 0;
+  }
+
+  .summary-stat:nth-child(n + 3) {
+    border-top: 1px solid var(--routa-border);
+  }
+
+  .summary-recalculate {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 620px) {
+  .course-content {
+    padding: 18px 16px 32px;
+  }
+
+  .course-options,
+  .summary-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .course-draft-notice {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .course-title-actions {
+    width: 100%;
+  }
+
+  .course-title-actions .button {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .summary-stat + .summary-stat,
+  .summary-stat:nth-child(3) {
+    border-top: 1px solid var(--routa-border);
+    border-left: 0;
+  }
+
+  /* 변경: 좁은 화면에서는 상세 카드의 좌측 들여쓰기를 제거하고 수치를 세로로 쌓습니다. */
+  .transit-detail {
+    margin-left: 0;
+  }
+
+  .timeline-wait-notice {
+    margin-left: 0;
+  }
+
+  .transit-detail__header {
+    flex-direction: column;
+  }
+
+  .transit-detail__metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .route-metric + .route-metric {
+    border-top: 1px solid var(--routa-border);
+    border-left: 0;
+  }
+}
