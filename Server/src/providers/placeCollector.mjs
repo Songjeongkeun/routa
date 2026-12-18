@@ -1,6 +1,9 @@
 import "dotenv/config";
 import { checkDBConnection, query, closeDB } from '../db/database.mjs'
 import { GoogleAPI } from './googleAPI.mjs';
+import { logError, logger } from '../utils/logger.mjs';
+
+const SOURCE = 'place-collector';
 // import { TourAPI } from './tourApi.mjs'
 
 const KAKAO_API_KEY = process.env.KAKAO_REST_API_KEY
@@ -75,7 +78,7 @@ async function collectAndSaveData() {
         
         for (const point of seoulGridPoints) {
             const { x, y } = point;
-            console.log(`기준 좌표 탐색 시작 [X: ${x}, Y: ${y}] ===`);
+            logger(SOURCE, `기준 좌표 탐색 시작 [X: ${x}, Y: ${y}]`);
 
             for (const categoryCode of allCategoryCodes) {
                 let page = 1; 
@@ -86,7 +89,7 @@ async function collectAndSaveData() {
                     const url = `https://dapi.kakao.com/v2/local/search/category.json?category_group_code=${categoryCode}&x=${x}&y=${y}&radius=${radius}&page=${page}&sort=distance`;
                     try { 
                         kakaoCallCount++;
-                        console.log(`\n카카오 API 호출 횟수: ${kakaoCallCount}회 (카테고리: ${categoryCode}, 페이지: ${page})`);
+                        logger(SOURCE, `카카오 API 호출 횟수: ${kakaoCallCount}회 (카테고리: ${categoryCode}, 페이지: ${page})`);
 
                         const response = await fetch(url, {
                             method: 'GET',
@@ -94,7 +97,7 @@ async function collectAndSaveData() {
                         }); 
 
                         if (!response.ok) {
-                            console.error(`카카오 API 에러 카테고리: ${categoryCode}`);
+                            logger(SOURCE, `카카오 API 에러 카테고리: ${categoryCode} (응답 코드 ${response.status})`);
                             break; 
                         }
 
@@ -116,12 +119,12 @@ async function collectAndSaveData() {
                                 const checkRes = await query(checkSql, [Number(place.id)]); 
 
                                 if (checkRes.rowCount > 0) {
-                                    console.log(`[패스] ${place.place_name}는 이미 DB에 있습니다.`);
+                                    logger(SOURCE, `[패스] ${place.place_name}는 이미 DB에 있습니다.`);
                                     continue; 
                                 }
 
                                 googleCallCount++;
-                                console.log(`구글 API 호출 횟수: ${googleCallCount}회 (장소: ${place.place_name})`);
+                                logger(SOURCE, `구글 API 호출 횟수: ${googleCallCount}회 (장소: ${place.place_name})`);
 
                                 // 구글 API 받기
                                 let googleData = await GoogleAPI(place.place_name) || {};
@@ -161,34 +164,32 @@ async function collectAndSaveData() {
                                     ) ON CONFLICT (place_id) DO NOTHING;
                                 `;
                                 await query(insertSql, params);
-                                console.log(`[${place.place_name}] DB 저장 완료`);
+                                logger(SOURCE, `[${place.place_name}] DB 저장 완료`);
                             }
                         }
                         isEnd = data.meta.is_end;
                         page++; 
                     } catch (error) {
-                        console.error("카카오/저장 에러 발생: ", error);
+                        logError(`${SOURCE}/카카오·저장`, error);
                         break;
                     }
                 } 
             } 
         } 
     } catch (globalError) {
-        console.error("전체 프로세스 에러 발생:", globalError);
+        logError(`${SOURCE}/전체`, globalError);
     } finally {
         // 관리자 모드에서 돌릴 때 
         // await closeDB(); 
     
-        console.log("\n\nDB에 올림");
-        console.log(`최종 결산 카카오 API: 총 ${kakaoCallCount}회 호출`);
-        console.log(`최종 결산 구글 API: 총 ${googleCallCount}회 호출`);
+        logger(SOURCE, `수집 종료. 카카오 API 총 ${kakaoCallCount}회, 구글 API 총 ${googleCallCount}회 호출`);
     }
 }
 
 // collectAndSaveData 외부로 내보내기
 export { collectAndSaveData };
 
-// 이 파일을 "node kakakoAPI.mjs"로 직접 실행했을 때만 자동 실행 + 그때만 DB 커넥션도 닫음
+// 이 파일을 "node placeCollector.mjs"로 직접 실행했을 때만 자동 실행 + 그때만 DB 커넥션도 닫음
 if (import.meta.url === `file://${process.argv[1]}`) {
     collectAndSaveData().then(() => closeDB());
 }
