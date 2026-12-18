@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { logError } from "../utils/logger.mjs";
 
 const GOOGLE_API_KEY = process.env.GOOGLE_PLACES_API_KEY;
 const url = 'https://places.googleapis.com/v1/places:searchText';
@@ -96,7 +97,7 @@ export async function GoogleAPI(placeName) {
         } 
         return null;
     } catch (error) {
-        console.error(`구글 API 에러 ${placeName}: `, error);
+        logError(`google-places/${placeName}`, error);
         return null;
     }
 }
