@@ -1,0 +1,63 @@
+{
+  "name": "B_4곳_점심저녁_주말_당산역",
+  "description": "필수 장소 4곳, 점심·저녁 모두 주변 음식점, 주말, 당산역 출발·도착",
+  "mode": "replay",
+  "payload": {
+    "tripType": "GENERAL",
+    "date": "2027-01-16",
+    "startTime": "10:00",
+    "endTime": "22:00",
+    "startLocation": "당산역 2호선",
+    "startLatitude": 37.5347843171332,
+    "startLongitude": 126.902611795523,
+    "endLocation": "당산역 2호선",
+    "endLatitude": 37.5347843171332,
+    "endLongitude": 126.902611795523,
+    "themes": [],
+    "selectedPlaces": [
+      {
+        "placeId": 18619553,
+        "stayMinutes": 90
+      },
+      {
+        "placeId": 702509231,
+        "stayMinutes": 120
+      },
+      {
+        "placeId": 18164946,
+        "stayMinutes": 90
+      },
+      {
+        "placeId": 1574978029,
+        "stayMinutes": 90
+      }
+    ],
+    "mealModes": {
+      "lunch": "NEARBY",
+      "dinner": "NEARBY"
+    },
+    "mealTimes": {
+      "lunch": "12:00",
+      "dinner": "19:00"
+    }
+  },
+  "durationMs": 4353,
+  "dbQueries": 31,
+  "http": {
+    "total": 0,
+    "byHost": {}
+  },
+  "missingReplays": [
+    {
+      "method": "GET",
+      "url": "https://api.odsay.com/v1/api/searchPubTransPathT?SX=126.976897868322&SY=37.5776132882582&EX=127.050016245002&EY=37.5459033879939&OPT=0&apiKey=<redacted>"
+    }
+  ],
+  "error": {
+    "status": 502,
+    "message": "ODsay 길찾기 API에 연결하지 못했습니다. Server 키와 등록 IP를 확인해 주세요.",
+    "conflicts": null
+  },
+  "result": null,
+  "itineraries": []
+}

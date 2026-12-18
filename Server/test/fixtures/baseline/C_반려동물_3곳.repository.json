@@ -1,0 +1,175 @@
+{
+  "name": "C_반려동물_3곳",
+  "description": "반려동물 여행, 필수 장소 3곳, 점심 주변 음식점 (DB에 반려동물 허용 장소가 0곳이라 실패 경로 확인용)",
+  "recordedAt": "2026-12-18T05:15:28.248Z",
+  "gitCommit": "0c83bc9",
+  "note": "추천 저장소가 돌려준 값과, 추천 계산이 저장하려던 코스입니다. 테스트가 DB 없이 같은 계산을 다시 돌릴 때 씁니다.",
+  "calls": [
+    {
+      "key": "findOwnedPlan:[{\"tripPlanId\":70,\"userId\":3}]",
+      "functionName": "findOwnedPlan",
+      "args": [
+        {
+          "userId": 3,
+          "tripPlanId": 70
+        }
+      ],
+      "result": {
+        "tripPlanId": 70,
+        "startTime": {
+          "$date": "2027-01-14T01:00:00.000Z"
+        },
+        "endTime": {
+          "$date": "2027-01-14T09:00:00.000Z"
+        },
+        "startLocation": null,
+        "startLatitude": null,
+        "startLongitude": null,
+        "endLocation": null,
+        "endLatitude": null,
+        "endLongitude": null,
+        "withPet": true,
+        "mealPreference": "{\"transport\":\"평일\",\"meals\":[{\"mealSlot\":\"LUNCH\",\"scheduledTime\":\"12:30\",\"mode\":\"NEARBY\",\"stayMinutes\":60},{\"mealSlot\":\"DINNER\",\"mode\":\"SKIP\"}]}",
+        "preferredThemes": "{\"themes\":[],\"selectedPlaces\":[{\"placeId\":1491188550,\"stayMinutes\":90,\"selectionSource\":\"USER\"},{\"placeId\":1328491849,\"stayMinutes\":60,\"selectionSource\":\"USER\"},{\"placeId\":17567737,\"stayMinutes\":60,\"selectionSource\":\"USER\"}]}"
+      }
+    },
+    {
+      "key": "findPlacesByIds:[[1491188550,1328491849,17567737]]",
+      "functionName": "findPlacesByIds",
+      "args": [
+        [
+          1491188550,
+          1328491849,
+          17567737
+        ]
+      ],
+      "result": [
+        {
+          "placeId": "17567737",
+          "placeName": "국회의사당 식물원",
+          "placeCategory": "관광명소",
+          "latitude": 37.530885143719,
+          "longitude": 126.912265120429,
+          "defaultStayMins": 90,
+          "startTime": "09:30:00",
+          "endTime": "18:00:00",
+          "closedDays": "월요일",
+          "lastOrder": null,
+          "petIsAllowed": false,
+          "averageRating": 4.3
+        },
+        {
+          "placeId": "1328491849",
+          "placeName": "여의도 인증센터",
+          "placeCategory": "관광명소",
+          "latitude": 37.5346466767416,
+          "longitude": 126.91328804234,
+          "defaultStayMins": 90,
+          "startTime": "00:00:00",
+          "endTime": "24:00:00",
+          "closedDays": null,
+          "lastOrder": null,
+          "petIsAllowed": false,
+          "averageRating": 4.1
+        },
+        {
+          "placeId": "1491188550",
+          "placeName": "선유도공원 조류전망대",
+          "placeCategory": "관광명소",
+          "latitude": 37.5419098413185,
+          "longitude": 126.903118504922,
+          "defaultStayMins": 90,
+          "startTime": "00:00:00",
+          "endTime": "24:00:00",
+          "closedDays": null,
+          "lastOrder": null,
+          "petIsAllowed": false,
+          "averageRating": 3.2
+        }
+      ]
+    },
+    {
+      "key": "findNearbyRestaurants:[{\"excludePlaceIds\":[],\"latitude\":37.5419098413185,\"limit\":20,\"longitude\":126.903118504922,\"radiusKm\":0.5,\"withPet\":true}]",
+      "functionName": "findNearbyRestaurants",
+      "args": [
+        {
+          "latitude": 37.5419098413185,
+          "longitude": 126.903118504922,
+          "radiusKm": 0.5,
+          "withPet": true,
+          "excludePlaceIds": [],
+          "limit": 20
+        }
+      ],
+      "result": []
+    },
+    {
+      "key": "findNearbyRestaurants:[{\"excludePlaceIds\":[],\"latitude\":37.5419098413185,\"limit\":20,\"longitude\":126.903118504922,\"radiusKm\":1,\"withPet\":true}]",
+      "functionName": "findNearbyRestaurants",
+      "args": [
+        {
+          "latitude": 37.5419098413185,
+          "longitude": 126.903118504922,
+          "radiusKm": 1,
+          "withPet": true,
+          "excludePlaceIds": [],
+          "limit": 20
+        }
+      ],
+      "result": []
+    },
+    {
+      "key": "findNearbyRestaurants:[{\"excludePlaceIds\":[],\"latitude\":37.5419098413185,\"limit\":20,\"longitude\":126.903118504922,\"radiusKm\":2,\"withPet\":true}]",
+      "functionName": "findNearbyRestaurants",
+      "args": [
+        {
+          "latitude": 37.5419098413185,
+          "longitude": 126.903118504922,
+          "radiusKm": 2,
+          "withPet": true,
+          "excludePlaceIds": [],
+          "limit": 20
+        }
+      ],
+      "result": []
+    }
+  ],
+  "expected": {
+    "error": {
+      "status": 422,
+      "message": "선택한 일정은 운영 조건 또는 종료 시간 안에 배치할 수 없습니다.",
+      "conflicts": [
+        {
+          "code": "NO_FEASIBLE_ROUTE",
+          "message": "선택한 장소·식사 시간·영업시간 조건으로는 추천 경로를 만들지 못했습니다."
+        },
+        {
+          "code": "NO_FEASIBLE_ROUTE",
+          "message": "선택한 장소와 식사 조건을 만족하는 경로를 찾지 못했습니다."
+        },
+        {
+          "code": "PET_NOT_ALLOWED",
+          "placeId": "17567737",
+          "placeName": "국회의사당 식물원",
+          "message": "국회의사당 식물원은(는) 반려동물 동반이 불가능합니다."
+        },
+        {
+          "code": "PET_NOT_ALLOWED",
+          "placeId": "1328491849",
+          "placeName": "여의도 인증센터",
+          "message": "여의도 인증센터은(는) 반려동물 동반이 불가능합니다."
+        },
+        {
+          "code": "PET_NOT_ALLOWED",
+          "placeId": "1491188550",
+          "placeName": "선유도공원 조류전망대",
+          "message": "선유도공원 조류전망대은(는) 반려동물 동반이 불가능합니다."
+        },
+        {
+          "code": "NEARBY_MEAL_NOT_FOUND",
+          "message": "점심 시간에 이용 가능한 주변 음식점을 2km 안에서 찾지 못했습니다. 지정 음식점을 선택하거나 식사를 제외해 주세요."
+        }
+      ]
+    }
+  }
+}
