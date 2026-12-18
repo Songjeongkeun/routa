@@ -10,87 +10,18 @@ import { searchPlaces } from "../../features/place/place.api.js"
 import { usePlan } from "../../app/providers/planContext.js"
 import KakaoCourseMap from "../../features/course/KakaoCourseMap"
 import RouteCalculationLoader from "../../features/course/components/RouteCalculationLoader.jsx"
+import AddPlaceDrawer from "../../features/course/components/AddPlaceDrawer.jsx"
+import ConfirmModal from "../../features/course/components/ConfirmModal.jsx"
+import CourseOptionList from "../../features/course/components/CourseOptionList.jsx"
+import SaveItineraryModal from "../../features/course/components/SaveItineraryModal.jsx"
+import SummaryStats from "../../features/course/components/SummaryStats.jsx"
+import TimelinePanel from "../../features/course/components/TimelinePanel.jsx"
+import {
+  getConstraintMessage,
+  hasRecalculatedSchedule,
+  toEditableNodes,
+} from "../../features/course/courseResult.utils.js"
 import "./CourseResultPage.css"
-
-const COURSE_EMOJI = {
-  SHORTEST_WALK: "🚶",
-  FASTEST_TRANSIT: "🕒",
-  BALANCED: "🌿",
-}
-
-const PLACE_EMOJI = {
-  서울역: "🚆",
-  경복궁: "🏛️",
-  "북촌 한옥마을": "🏘️",
-  북촌담: "🍽️",
-  "성수 카페거리": "☕",
-  한강공원: "🌳",
-}
-
-// 변경: 서버가 반환하는 이동 출처를 사용자에게 이해하기 쉬운 이름과 색상용 class로 변환합니다.
-// 실제 API 경로와 최후의 추정 경로를 구분해, 사용자가 경로 정보의 정확도를 판단할 수 있게 합니다.
-const ROUTE_SOURCE_META = {
-  ODSAY: { label: "대중교통", className: "transit" },
-  KAKAO_WALK: { label: "실제 도보 경로", className: "walk" },
-  WALK_FALLBACK: { label: "도보 추정 경로", className: "estimate" },
-  ESTIMATE: { label: "예상 경로", className: "estimate" },
-}
-
-// 변경: 구간 안의 각 단계를 도보·버스·지하철로 빠르게 구별할 수 있도록 공통 표시 정보를 둡니다.
-const ROUTE_STEP_META = {
-  WALK: { icon: "🚶", label: "도보" },
-  BUS: { icon: "🚌", label: "버스" },
-  SUBWAY: { icon: "🚇", label: "지하철" },
-  TRANSIT: { icon: "🚌", label: "대중교통" },
-}
-
-const getPlaceEmoji = (item) =>
-  PLACE_EMOJI[item.placeName] || (item.kind === "MEAL" ? "🍽️" : "📍")
-
-function formatDistance(distanceMeters = 0) {
-  const normalizedDistance = Math.max(0, Number(distanceMeters) || 0)
-  if (normalizedDistance < 1000) return `${Math.round(normalizedDistance).toLocaleString()}m`
-  return `${(normalizedDistance / 1000).toFixed(1)}km`
-}
-
-function toEditableNodes(items) {
-  // 변경: START·END는 사용자가 입력한 좌표를 대신하는 경계 노드라 편집 요청에서 제외합니다.
-  return items
-    .filter((item) => item.kind === "VISIT" || item.kind === "MEAL")
-    .map((item) => ({
-      placeId: item.placeId,
-      nodeType: item.kind,
-      stayMinutes: item.stayMinutes,
-    }))
-}
-
-/**
- * 변경: 자동 최적화는 관광지 순서를 바꿀 수 있으므로, 최신 상세가 요청한 장소 집합과 실제 시간을 모두 포함하는지 확인합니다.
- * 이전 캐시·불완전 응답을 화면에 적용하면 새 장소가 계속 "재계산 후"로 남을 수 있으므로 이를 먼저 차단합니다.
- */
-function hasRecalculatedSchedule(itinerary, requestedNodes) {
-  const calculatedItems = Array.isArray(itinerary?.items)
-    ? itinerary.items.filter((item) => item.kind === "VISIT" || item.kind === "MEAL")
-    : []
-  const createNodeKey = ({ placeId, nodeType, kind, stayMinutes }) => (
-    `${kind ?? nodeType}:${Number(placeId)}:${Math.round(Number(stayMinutes) || 0)}`
-  )
-  const requestedNodeKeys = requestedNodes.map(createNodeKey).sort()
-  const calculatedNodeKeys = calculatedItems.map(createNodeKey).sort()
-
-  return calculatedItems.length === requestedNodes.length
-    && calculatedItems.every((item) => (
-      /^\d{2}:\d{2}$/.test(String(item.arrivalTime ?? ""))
-      && /^\d{2}:\d{2}$/.test(String(item.departureTime ?? ""))
-    ))
-    && calculatedNodeKeys.every((nodeKey, index) => nodeKey === requestedNodeKeys[index])
-}
-
-function getConstraintMessage(error) {
-  const details = Array.isArray(error.conflicts) ? error.conflicts : []
-  if (details.length === 0) return error.message || "일정을 다시 계산하지 못했습니다."
-  return details.map((conflict) => `• ${conflict.message}`).join("\n")
-}
 
 /**
  * 변경: 결과 화면의 장소 편집은 우선 브라우저의 임시 편집 목록에만 반영합니다.
@@ -428,6 +359,20 @@ export default function CourseResultPage() {
     setIsDrawerOpen(false)
   }
 
+  function selectCourse(course) {
+    setSelectedCourseId(course.itineraryId)
+    setSearchParams({ tripPlanId: String(tripPlanId), itineraryId: String(course.itineraryId) })
+    setExpandedItemId(null)
+    // 변경: 다른 추천 코스로 바꾸면 이전 코스의 마커 강조 상태는 해제합니다.
+    setFocusedItemId(null)
+    setMapFocusRequestId((previous) => previous + 1)
+    setEditError("")
+  }
+
+  function toggleExpandedItem(itemId) {
+    setExpandedItemId((previous) => previous === itemId ? null : itemId)
+  }
+
   if (isLoadingCourses) {
     return <main className="course-result-page"><section className="course-content course-result-status" aria-live="polite">추천 결과를 불러오는 중입니다.</section></main>
   }
@@ -479,33 +424,7 @@ export default function CourseResultPage() {
 
         {/* 변경: 저장 상세는 선택할 코스가 한 건뿐이므로 제목을 반복하던 단일 코스 선택 카드를 숨깁니다. */}
         {!isSavedDetail && (
-          <section className="course-options">
-            {courses.map((course) => (
-              <button
-                key={course.itineraryId}
-                className={`course-option ${selectedCourseId === course.itineraryId ? "course-option--selected" : ""}`}
-                onClick={() => {
-                  setSelectedCourseId(course.itineraryId)
-                  setSearchParams({ tripPlanId: String(tripPlanId), itineraryId: String(course.itineraryId) })
-                  setExpandedItemId(null)
-                  // 변경: 다른 추천 코스로 바꾸면 이전 코스의 마커 강조 상태는 해제합니다.
-                  setFocusedItemId(null)
-                  setMapFocusRequestId((previous) => previous + 1)
-                  setEditError("")
-                }}
-              >
-                <span className="course-option__icon" aria-hidden="true">{COURSE_EMOJI[course.courseKind]}</span>
-                <span className="course-option__content">
-                  <span className="course-option__title">{course.title}</span>
-                  <span className="course-option__description">{course.description}</span>
-                </span>
-                <span className="course-option__right" aria-hidden="true">
-                  {selectedCourseId === course.itineraryId && <span className="course-option__selected-label">✓</span>}
-                  <span className="course-option__arrow">›</span>
-                </span>
-              </button>
-            ))}
-          </section>
+          <CourseOptionList courses={courses} selectedCourseId={selectedCourseId} onSelect={selectCourse} />
         )}
 
         <section className="course-main-grid">
@@ -517,36 +436,19 @@ export default function CourseResultPage() {
             focusRequestId={mapFocusRequestId}
             onItemSelect={handleMapItemSelect}
           />
-          <section className="timeline-panel">
-            <div className="timeline-panel__header">
-              {/* 변경: 저장 제목은 상단에서 이미 보여 주므로 타임라인에는 영역의 역할만 표시합니다. */}
-              <p className="timeline-panel__eyebrow">{isSavedDetail ? "시간별 상세 일정" : activeCourse.title}</p>
-            </div>
-            <div className="timeline-list">
-              {displayedItems.map((item, index) => {
-                const inboundLeg = index === 0 ? null : displayedLegs.find((leg) => leg.toItemId === item.itemId)
-                const orderInfo = getTimelineOrderInfo(item, index, displayedItems)
-                return (
-                  <TimelineItem
-                    key={item.itemId}
-                    item={item}
-                    index={index}
-                    orderInfo={orderInfo}
-                    inboundLeg={inboundLeg}
-                    isExpanded={expandedItemId === item.itemId}
-                    isMapFocused={String(focusedItemId) === String(item.itemId)}
-                    onFocus={() => handleMapItemSelect(item.itemId)}
-                    onToggle={() => setExpandedItemId((previous) => previous === item.itemId ? null : item.itemId)}
-                    onDelete={() => setDeleteTarget(item)}
-                    onDecreaseStay={() => changeStayMinutes(item.itemId, -30)}
-                    onIncreaseStay={() => changeStayMinutes(item.itemId, 30)}
-                    isRecalculating={isRecalculating}
-                  />
-                )
-              })}
-            </div>
-            <button className="timeline-add-button" onClick={openDrawer} disabled={isRecalculating}>＋ 장소 추가</button>
-          </section>
+          <TimelinePanel
+            eyebrow={isSavedDetail ? "시간별 상세 일정" : activeCourse.title}
+            items={displayedItems}
+            legs={displayedLegs}
+            expandedItemId={expandedItemId}
+            focusedItemId={focusedItemId}
+            isRecalculating={isRecalculating}
+            onFocusItem={handleMapItemSelect}
+            onToggleItem={toggleExpandedItem}
+            onDeleteItem={setDeleteTarget}
+            onChangeStay={changeStayMinutes}
+            onAddPlace={openDrawer}
+          />
         </section>
 
         <SummaryStats
@@ -585,340 +487,31 @@ export default function CourseResultPage() {
       )}
 
       {isSaveModalOpen && (
-        <div className="modal-backdrop">
-          <section className="confirm-modal" aria-modal="true" role="dialog" aria-labelledby="save-itinerary-title">
-            {isSaveSuccess ? (
-              <>
-                <h2 id="save-itinerary-title">일정을 저장했어요</h2>
-                <p>저장 일정 목록에서 다시 확인하거나 수정·삭제할 수 있습니다.</p>
-                <div className="confirm-modal__actions">
-                  <button className="button button--secondary" onClick={() => setIsSaveModalOpen(false)}>계속 보기</button>
-                  <button className="button button--primary" onClick={() => navigate("/schedules")}>저장 일정 보기</button>
-                </div>
-              </>
-            ) : (
-              <>
-                <h2 id="save-itinerary-title">이 일정을 저장할까요?</h2>
-                <p>추천을 다시 계산해도 저장한 일정의 시간표와 이동 경로는 보존됩니다.</p>
-                <label className="save-itinerary-label" htmlFor="save-itinerary-title-input">일정 제목</label>
-                <input
-                  id="save-itinerary-title-input"
-                  className="save-itinerary-input"
-                  value={saveTitle}
-                  onChange={(event) => setSaveTitle(event.target.value)}
-                  maxLength={50}
-                  disabled={isSavingItinerary}
-                />
-                {saveError && <p className="course-edit-error" role="alert">{saveError}</p>}
-                <div className="confirm-modal__actions">
-                  <button className="button button--secondary" onClick={() => setIsSaveModalOpen(false)} disabled={isSavingItinerary}>취소</button>
-                  <button className="button button--primary" onClick={confirmSaveItinerary} disabled={isSavingItinerary}>
-                    {isSavingItinerary ? "저장 중…" : "저장하기"}
-                  </button>
-                </div>
-              </>
-            )}
-          </section>
-        </div>
+        <SaveItineraryModal
+          isSaveSuccess={isSaveSuccess}
+          title={saveTitle}
+          onTitleChange={setSaveTitle}
+          error={saveError}
+          isSaving={isSavingItinerary}
+          onClose={() => setIsSaveModalOpen(false)}
+          onConfirm={confirmSaveItinerary}
+          onOpenSchedules={() => navigate("/schedules")}
+        />
       )}
 
       {isDrawerOpen && (
-        <aside className="place-drawer">
-          <div className="place-drawer__header">
-            <div><p className="breadcrumb">일정 편집</p><h2>관광지·카페 추가</h2></div>
-            <button className="drawer-close" onClick={() => setIsDrawerOpen(false)}>닫기</button>
-          </div>
-          <form onSubmit={(event) => { event.preventDefault(); loadDrawerPlaces(drawerKeyword.trim()) }}>
-            <input
-              className="place-search-input"
-              value={drawerKeyword}
-              onChange={(event) => setDrawerKeyword(event.target.value)}
-              placeholder="관광지·카페 이름 또는 지역으로 검색"
-            />
-          </form>
-          {isSearchingDrawer && <p className="course-subtitle">장소를 불러오는 중입니다.</p>}
-          {drawerError && <p className="course-edit-error" role="alert">{drawerError}</p>}
-          <div className="place-candidate-list">
-            {drawerPlaces.map((place) => (
-              <article className="place-candidate-card" key={place.placeId}>
-                <div>
-                  <span className="place-kind">{place.placeCategory}</span>
-                  <h3>{place.placeName}</h3>
-                  <p>{place.address || "주소 정보 없음"}</p>
-                  <small>기본 체류시간 {place.defaultStayMins || 90}분</small>
-                </div>
-                <button className="button button--primary button--small" onClick={() => addPlace(place)} disabled={isRecalculating}>추가</button>
-              </article>
-            ))}
-            {!isSearchingDrawer && !drawerError && drawerPlaces.length === 0 && <p className="course-subtitle">추가할 관광지나 카페가 없습니다.</p>}
-          </div>
-        </aside>
+        <AddPlaceDrawer
+          keyword={drawerKeyword}
+          onKeywordChange={setDrawerKeyword}
+          onSearch={loadDrawerPlaces}
+          isSearching={isSearchingDrawer}
+          error={drawerError}
+          places={drawerPlaces}
+          isRecalculating={isRecalculating}
+          onAdd={addPlace}
+          onClose={() => setIsDrawerOpen(false)}
+        />
       )}
     </main>
-  )
-}
-
-/** 지도 마커와 동일하게 START·END를 제외한 실제 방문 순번을 시간표에 표시합니다. */
-function getTimelineOrderInfo(item, itemIndex, items) {
-  if (item.kind === "START") return { label: "S", type: "start" }
-  if (item.kind === "END") return { label: "E", type: "end" }
-
-  const order = items
-    .slice(0, itemIndex + 1)
-    .filter((scheduledItem) => scheduledItem.kind !== "START" && scheduledItem.kind !== "END")
-    .length
-  return { label: String(order), type: item.kind === "MEAL" ? "meal" : "visit" }
-}
-
-function TimelineItem({
-  item,
-  index,
-  orderInfo,
-  inboundLeg,
-  isExpanded,
-  isMapFocused,
-  onFocus,
-  onToggle,
-  onDelete,
-  onDecreaseStay,
-  onIncreaseStay,
-  isRecalculating,
-}) {
-  const canEdit = item.kind !== "START" && item.kind !== "END"
-
-  return (
-    <article className="timeline-item">
-      {/* 변경: 이동 완료 후 다음 일정까지 비는 시간을 타임라인 안에 표시해 긴 공백을 놓치지 않게 합니다. */}
-      {Number(inboundLeg?.waitMinutes) > 0 && <WaitTimeNotice leg={inboundLeg} />}
-      <div className="timeline-item__top">
-        {/* 변경: 새로 추가한 관광지는 아직 서버 시간표가 없으므로 빈 시간 대신 재계산 시점을 안내합니다. */}
-        <time>{item.arrivalTime || "재계산 후"}</time>
-        <div className="timeline-item__body">
-          {/* 변경: 장소명 영역을 누르면 지도에서 같은 순번 마커를 강조하고 해당 위치로 이동합니다. */}
-          <button
-            className={`timeline-item__map-focus ${isMapFocused ? "timeline-item__map-focus--active" : ""}`}
-            type="button"
-            aria-pressed={isMapFocused}
-            onClick={onFocus}
-          >
-            <span className={`timeline-order-badge timeline-order-badge--${orderInfo.type}`} aria-hidden="true">{orderInfo.label}</span>
-            <span className="timeline-icon" aria-hidden="true">{getPlaceEmoji(item)}</span>
-            <div>
-              <strong>{item.placeName}{inboundLeg && <span className="place-chevron">⌄</span>}</strong>
-              {item.kind === "MEAL" && (
-                <span className="meal-label">
-                  🍴 {item.mealSlot === "DINNER" ? "저녁" : "점심"}
-                  {item.mealWindow && ` · 권장 ${item.mealWindow}`}
-                  {item.mealScheduledTime && ` · 선택 ${item.mealScheduledTime}`}
-                  {item.mealTimingStatus && ` · ${item.mealTimingStatus}`}
-                  {` · 시작 ${item.arrivalTime} · 체류 ${item.stayMinutes}분`}
-                </span>
-              )}
-            </div>
-          </button>
-          {canEdit && (
-            <div className="timeline-item__actions">
-              <span>체류 {item.stayMinutes}분</span>
-              <span className="stay-controls">
-                <button className="stay-button" disabled={isRecalculating} onClick={onDecreaseStay} aria-label="체류시간 30분 줄이기">−</button>
-                <button className="stay-button" disabled={isRecalculating} onClick={onIncreaseStay} aria-label="체류시간 30분 늘리기">+</button>
-              </span>
-              {/* 변경: 방문 순서는 자동 최적화하므로 사용자가 드래그·화살표로 직접 바꾸는 기능을 제거했습니다. */}
-              <button className="delete-button" disabled={isRecalculating} onClick={onDelete} aria-label={`${item.placeName} 삭제`}>🗑️</button>
-            </div>
-          )}
-        </div>
-        {inboundLeg && (
-          <button
-            className="transit-toggle"
-            type="button"
-            aria-expanded={isExpanded}
-            onClick={onToggle}
-          >
-            {isExpanded ? "이동 상세 닫기 ▲" : "이동 상세 보기 ▼"}
-          </button>
-        )}
-      </div>
-      {/* 변경: 한 줄 설명 대신 이동 시간·도보·환승·요금과 단계별 경로를 구조화해서 보여 줍니다. */}
-      {isExpanded && inboundLeg && <TransitDetail leg={inboundLeg} />}
-      {index > 0 && <div className="timeline-divider" />}
-    </article>
-  )
-}
-
-function WaitTimeNotice({ leg }) {
-  const waitMinutes = Math.max(0, Number(leg.waitMinutes) || 0)
-  const isLongWait = waitMinutes > 60
-
-  return (
-    <aside className={`timeline-wait-notice ${isLongWait ? "timeline-wait-notice--long" : ""}`}>
-      <span className="timeline-wait-notice__icon" aria-hidden="true">⏳</span>
-      <div>
-        <strong>
-          {leg.routeArrivalTime && leg.nextScheduleTime
-            ? `${leg.routeArrivalTime}~${leg.nextScheduleTime} · 대기 ${waitMinutes}분`
-            : `대기 ${waitMinutes}분`}
-        </strong>
-        <p>
-          {isLongWait
-            ? "긴 공백입니다. 장소를 추가하거나 식사시간·방문 순서를 조정해 주세요."
-            : "다음 장소의 영업시간 또는 식사시간에 맞추기 위한 대기입니다."}
-        </p>
-      </div>
-    </aside>
-  )
-}
-
-/**
- * 변경: 하나의 장소 사이 이동 구간을 요약 수치와 세부 단계로 나눠 표시합니다.
- * saved_snapshot_json에 문자열 step만 남아 있는 과거 저장 일정도 함께 열 수 있도록
- * TransitStep에서 문자열과 최신 객체 형식을 모두 지원합니다.
- */
-function TransitDetail({ leg }) {
-  const sourceMeta = ROUTE_SOURCE_META[leg.source] ?? ROUTE_SOURCE_META.ESTIMATE
-  const steps = Array.isArray(leg.steps) ? leg.steps : []
-  const hasScheduleTimes = leg.departureTime && leg.nextScheduleTime
-
-  return (
-    <section className="transit-detail" aria-label="이동 경로 상세">
-      <div className="transit-detail__header">
-        <div className="transit-detail__heading">
-          <span className={`route-source route-source--${sourceMeta.className}`}>{sourceMeta.label}</span>
-          <strong>
-            {hasScheduleTimes
-              ? `${leg.departureTime} 출발 · ${leg.nextScheduleTime} 다음 일정 시작`
-              : "이동 구간 상세"}
-          </strong>
-        </div>
-        <strong className="transit-detail__duration">이동 약 {Number(leg.durationMinutes) || 0}분</strong>
-      </div>
-
-      {/* 변경: 장소 시각의 차이가 이동시간보다 길 때 환승 여유와 실제 대기를 분리해 설명합니다. */}
-      <div className="transit-time-breakdown" aria-label="구간 시간 구성">
-        <span>이동 <strong>{Number(leg.durationMinutes) || 0}분</strong></span>
-        {Number(leg.bufferMinutes) > 0 && <span>이동 여유 <strong>{Number(leg.bufferMinutes)}분</strong></span>}
-        {Number(leg.waitMinutes) > 0 && <span>대기 <strong>{Number(leg.waitMinutes)}분</strong></span>}
-      </div>
-
-      <div className="transit-detail__metrics">
-        <RouteMetric label="도보" value={formatDistance(leg.walkingDistanceMeters)} />
-        <RouteMetric label="환승" value={`${Number(leg.transferCount) || 0}회`} />
-        <RouteMetric label="예상 요금" value={`${(Number(leg.estimatedFare) || 0).toLocaleString()}원`} />
-      </div>
-
-      {/* 변경: 직선거리 기반 최후 대체 경로는 실제 보행로와 혼동하지 않도록 정확도 안내를 표시합니다. */}
-      {leg.source === "WALK_FALLBACK" && (
-        <p className="route-warning">실제 도보 경로를 불러오지 못해 직선거리를 기준으로 추정한 정보입니다.</p>
-      )}
-
-      {steps.length > 0 ? (
-        <ol className="transit-step-list">
-          {steps.map((step, index) => (
-            <TransitStep
-              // 변경: 설명 문구 대신 구간 ID와 순서를 사용해 같은 도보 문장이 반복될 때의 React key 경고를 막습니다.
-              key={typeof step === "object" && step?.stepId
-                ? step.stepId
-                : `${leg.fromItemId}-${leg.toItemId}-${index}`}
-              step={step}
-            />
-          ))}
-        </ol>
-      ) : (
-        <p className="transit-detail__empty">단계별 이동 정보가 없는 이전 경로입니다.</p>
-      )}
-    </section>
-  )
-}
-
-function RouteMetric({ label, value }) {
-  return (
-    <div className="route-metric">
-      <span>{label}</span>
-      <strong>{value}</strong>
-    </div>
-  )
-}
-
-function TransitStep({ step }) {
-  // 변경: 상세 필드가 저장되기 전에 생성된 일정은 문자열 설명만 있으므로 그대로 안전하게 표시합니다.
-  if (typeof step === "string") {
-    return (
-      <li className="transit-step transit-step--legacy">
-        <span className="transit-step__icon" aria-hidden="true">•</span>
-        <p className="transit-step__legacy-description">{step}</p>
-      </li>
-    )
-  }
-
-  const stepType = String(step?.type ?? "TRANSIT").toUpperCase()
-  const stepMeta = ROUTE_STEP_META[stepType] ?? ROUTE_STEP_META.TRANSIT
-  const durationMinutes = Math.max(0, Number(step?.durationMinutes) || 0)
-  const distanceMeters = Math.max(0, Number(step?.distanceMeters) || 0)
-  const routeNames = Array.isArray(step?.routeNames)
-    ? step.routeNames.map((name) => String(name).trim()).filter(Boolean)
-    : []
-
-  return (
-    <li className={`transit-step transit-step--${stepType.toLowerCase()}`}>
-      <span className="transit-step__icon" aria-hidden="true">{stepMeta.icon}</span>
-      <div className="transit-step__content">
-        <strong>{stepMeta.label}</strong>
-        {/* 변경: ODsay 버스 번호·지하철 노선명을 설명 속 문장에 묻지 않고 별도 배지로 강조합니다. */}
-        {routeNames.length > 0 && (
-          <div className="transit-step__routes" aria-label={`${stepMeta.label} 노선`}>
-            {routeNames.map((routeName, index) => (
-              <span
-                className={`route-name-badge route-name-badge--${stepType.toLowerCase()}`}
-                key={`${routeName}-${index}`}
-              >
-                {routeName}
-              </span>
-            ))}
-          </div>
-        )}
-        <p>{step?.description || "이동 정보 없음"}</p>
-        {(durationMinutes > 0 || distanceMeters > 0) && (
-          <div className="transit-step__meta">
-            {durationMinutes > 0 && <span>{durationMinutes}분</span>}
-            {distanceMeters > 0 && <span>{formatDistance(distanceMeters)}</span>}
-          </div>
-        )}
-      </div>
-    </li>
-  )
-}
-
-function SummaryStats({ summary, onRecalculate, hasPendingChanges, isRecalculating }) {
-  const hour = Math.floor(summary.totalMinutes / 60)
-  const minute = summary.totalMinutes % 60
-  return (
-    <section className="summary-stats">
-      <Stat icon="⏱️" label="총 이동" value={`${hour}시간 ${minute}분`} />
-      <Stat icon="🔀" label="환승" value={`${summary.transferCount}회`} />
-      <Stat icon="🚌" label="예상 교통비" value={`${summary.estimatedFare.toLocaleString()}원`} />
-      <Stat icon="🚶" label="총 도보" value={`${(summary.walkingDistanceMeters / 1000).toFixed(1)}km`} />
-      {/* 변경: 실제 서버 호출은 이 버튼 하나에만 연결해, 편집 중 API 호출과 로딩을 줄입니다. */}
-      <button className="summary-recalculate" onClick={onRecalculate} disabled={isRecalculating}>
-        {hasPendingChanges ? "✨ 변경사항으로 최적 경로 계산" : "✨ 최적 경로 다시 계산"}
-      </button>
-    </section>
-  )
-}
-
-function Stat({ icon, label, value }) {
-  return <div className="summary-stat"><span>{icon} {label}</span><strong>{value}</strong></div>
-}
-
-function ConfirmModal({ title, description, confirmLabel, danger = false, onClose, onConfirm }) {
-  return (
-    <div className="modal-backdrop">
-      <section className="confirm-modal">
-        <h2>{title}</h2><p>{description}</p>
-        <div className="confirm-modal__actions">
-          <button className="button button--secondary" onClick={onClose}>취소</button>
-          <button className={`button ${danger ? "button--danger" : "button--primary"}`} onClick={onConfirm}>{confirmLabel}</button>
-        </div>
-      </section>
-    </div>
   )
 }
