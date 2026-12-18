@@ -278,7 +278,7 @@ GET /trip-plans/:tripPlanId
 관련 파일:
 
 - [Server/src/providers/odsay.mjs](../Server/src/providers/odsay.mjs)
-- [Server/src/modules/recommendations/recommendation.service.mjs](../Server/src/modules/recommendations/recommendation.service.mjs)
+- [Server/src/modules/recommendations/engine/routeLeg.mjs](../Server/src/modules/recommendations/engine/routeLeg.mjs)
 - [Server/src/modules/recommendations/recommendation.scorer.mjs](../Server/src/modules/recommendations/recommendation.scorer.mjs)
 
 ODsay 길찾기 처리 방식:
@@ -292,7 +292,7 @@ ODsay 길찾기 처리 방식:
 환경 변수:
 
 ```env
-ODSAY_API_KEY=ODsay_Server_Key
+ODSAY_SERVER_API_KEY=ODsay_Server_Key
 ```
 
 ODsay 오류가 날 때 확인할 항목:
@@ -301,6 +301,7 @@ ODsay 오류가 날 때 확인할 항목:
 - ODsay 콘솔의 서버 IP 등록 여부
 - API 사용 신청·승인 여부
 - 출발/도착 좌표가 대한민국 범위인지
+- 하루 호출 한도를 넘지 않았는지 (넘으면 ODsay가 `429 Daily quota exceeded`를 돌려줍니다)
 
 ### 4.4 관광지·음식점 공통 제약 검증
 
@@ -308,7 +309,7 @@ ODsay 오류가 날 때 확인할 항목:
 
 - [Server/src/utils/placeSchedule.mjs](../Server/src/utils/placeSchedule.mjs)
 - [Server/src/utils/mealSchedule.mjs](../Server/src/utils/mealSchedule.mjs)
-- [Server/src/modules/recommendations/recommendation.service.mjs](../Server/src/modules/recommendations/recommendation.service.mjs)
+- [Server/src/modules/recommendations/engine/mealTime.mjs](../Server/src/modules/recommendations/engine/mealTime.mjs)
 
 `evaluatePlaceVisit()`는 관광지와 음식점이 공통으로 사용하는 운영 조건 검사 함수다.
 
@@ -431,7 +432,7 @@ npm run dev
 DATABASE_URL=Supabase_PostgreSQL_Connection_String
 FRONTEND_URL=http://localhost:5173
 KAKAO_REST_API_KEY=Kakao_REST_API_Key
-ODSAY_API_KEY=ODsay_Server_Key
+ODSAY_SERVER_API_KEY=ODsay_Server_Key
 ```
 
 `FRONTEND_URL`은 현재 CORS 허용 주소다. Vite가 5174에서 실행되면 서버 허용 주소도 일치시켜야 한다.
@@ -450,6 +451,8 @@ ODSAY_API_KEY=ODsay_Server_Key
 - 위 실패 요청 이후 기존 코스의 체류 시간이 변경되지 않았음을 확인
 
 현재 프론트 lint에는 이 기능과 무관한 기존 오류 13개가 남아 있다.
+
+> 2026-12 리팩터링 기준: 아래 오류는 모두 정리되어 `npm --prefix Client run lint`가 오류 없이 통과한다. `ThemeSelector.jsx`는 쓰이지 않아 삭제했다. ([docs/refactoring/04_client_refactor.md](refactoring/04_client_refactor.md))
 
 - `Client/src/app/router/router.jsx`: 사용하지 않는 Profile import
 - `Client/src/features/planner/components/ThemeSelector.jsx`: 미사용 import/props

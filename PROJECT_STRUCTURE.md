@@ -56,7 +56,7 @@ Client/
 | `auth/` | 로그인, 회원가입, 가입 완료 화면 |
 | `home/` | 로그인 후 메인 화면 |
 | `planner/` | 여행 조건, 테마, 장소, 식사 선택 단계 |
-| `course/` | 추천 경로 계산 중 화면과 결과 화면 |
+| `course/` | 추천 경로 계산 중 화면과 결과 화면 (결과 화면 CSS는 `styles/`에 영역별로 나눠 둠) |
 | `schedule/` | 저장한 일정 조회 및 관리 화면 |
 | `profile/` | 사용자 프로필 조회 및 수정 화면 |
 | `inquiry/` | 사용자 문의 작성과 문의 내역 화면 |
@@ -73,7 +73,7 @@ Client/
 | `auth/` | 로그인, 회원가입, 소셜 로그인 |
 | `planner/` | 여행 조건, 날짜, 테마, 이동 기준 선택 |
 | `place/` | 장소 검색, 선택, 추가, 순서 변경 |
-| `course/` | 추천 경로 지도, 타임라인, 일정 편집 |
+| `course/` | 추천 경로 지도, 타임라인, 일정 편집 (`map/`에 지도 좌표 계산·그리기 함수, `courseResult.utils.js`에 결과 화면 표시용 함수) |
 | `restaurant/` | 음식점 조회, 선택, 일정 추가 |
 | `schedule/` | 저장 일정 조회 및 삭제 |
 | `profile/` | 프로필 조회 및 수정 |
@@ -93,7 +93,7 @@ features/<기능명>/
 둘 이상의 페이지나 기능에서 함께 사용하는 공통 코드를 관리합니다.
 
 - `api/`: 서버 주소, 쿠키, 공통 오류 처리 등 HTTP 통신 설정
-- `components/`: Button, Input, Modal 등 공통 UI 컴포넌트
+- `components/`: 여러 화면이 함께 쓰는 UI (현재는 `Header`)
 - `layouts/`: 일반 사용자, 인증, 관리자 화면의 공통 레이아웃
 - `assets/icons/`: 공통 아이콘
 - `assets/images/`: 공통 이미지
@@ -163,14 +163,31 @@ Client 요청
 
 `recommendations/recommendation.scorer.mjs`는 추천 대상의 점수를 계산하는 도메인 로직을 별도로 관리합니다.
 
+`recommendations/engine/`은 추천 계산을 단계별로 나눈 폴더입니다. `recommendation.service.mjs`는 이 파일들을 순서대로 불러 추천 결과를 만들고 저장합니다.
+
+| 파일 | 역할 |
+| --- | --- |
+| `planInput.mjs` | 저장된 여행 계획을 방문지·식사·출발/도착 장소로 변환 |
+| `relaxation.mjs` | 경로가 없을 때 대기 시간 제한을 늘리거나 자동 추천 장소를 줄여 다시 탐색 |
+| `branchAndBound.mjs` | 한 코스 기준으로 방문 순서를 Branch-and-Bound로 탐색 |
+| `courseBuilder.mjs` | 일정 편집 재계산용 코스 생성 (지정 순서 검증 경로 포함) |
+| `routeLeg.mjs` | 두 장소 사이 이동 구간 조회 (메모리 → DB 경로 캐시 → ODsay) |
+| `nearbyMeal.mjs` | 주변 음식점 추천 후보 찾기 |
+| `mealTime.mjs` | 점심·저녁 시간대, 예약, 영업시간으로 식사 시작 가능 시각 계산 |
+| `common.mjs`, `constants.mjs` | 오류 생성·거리 계산 같은 공용 도구와 탐색 규칙 값 |
+
 ### `Server/src/providers/`
 
 프로젝트 외부 서비스와 통신하는 코드를 관리합니다.
 
-- `kakao.mjs`: Kakao API 연동
-- `google.mjs`: Google API 연동
-- `tourApi.mjs`: 한국관광공사 TourAPI 연동
-- `odsay.mjs`: ODsay 대중교통 API 연동
+- `kakao.mjs`, `google.mjs`: Kakao·Google 로그인(OAuth)
+- `kakaoLocal.mjs`: Kakao 장소 키워드 검색
+- `kakaoWalk.mjs`: Kakao 도보 길찾기
+- `odsay.mjs`: ODsay 대중교통 길찾기
+- `routeCache.mjs`: 길찾기 결과 서버 메모리 캐시
+- `placeCollector.mjs`: 관리자 "장소 수집"이 실행하는 장소 데이터 수집 작업 (Kakao 장소 + Google 장소 정보)
+- `googleAPI.mjs`: 장소 수집에서 쓰는 Google Places 조회
+- `tourApi.mjs`: 한국관광공사 반려동물 동반 정보 조회 (지금은 장소 수집에서 호출이 꺼져 있음)
 
 외부 API 키는 코드에 직접 작성하지 않고 환경 변수로 관리합니다.
 
@@ -199,7 +216,10 @@ DB 구조를 변경할 때는 서버의 Repository 코드와 API 응답에 미�
 
 코드만으로 설명하기 어려운 설계, 협업 규칙, API 명세, 팀 역할 자료를 관리합니다.
 
+- `planning/`: 기획서, 요구사항 정의서, 화면 목록·사용자 흐름 정의서(Word 문서)
+- `presentation/`: 경로 탐색 발표 자료(PowerPoint, 슬라이드 이미지, 발표 가이드)
 - `Semi_Project_역할분배/`: 팀원별 담당 기능과 역할 문서
+- `refactoring/`: 리팩토링 기준 기록과 단계별 변경 내용
 - 이후 API 명세, 회의 결정 사항, 개발 가이드 등도 이 폴더에서 관리
 
 문서 파일명만 보고 용도를 알 수 있도록 명확한 이름을 사용합니다.

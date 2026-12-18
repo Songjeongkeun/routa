@@ -1,5 +1,9 @@
 # 추천 결과 일정 API 연동 가이드
 
+> **지난 문서 (2026-08-06 작성).** Mock 데이터를 실제 API로 바꾸기 전에 쓴 계획입니다. 지금 결과 화면은 실제 API를 쓰고,
+> `course.mock.js`·`CourseMap`·`SaveSuccessModal`은 없습니다. 현재 구조는 [인수인계 문서](ROUTA_여행계획_추천경로_구현_인수인계.md)와
+> [화면 리팩토링 기록](refactoring/04_client_refactor.md)을 보세요.
+
 ## 목적
 
 `CourseResultPage`는 현재 `course.mock.js`의 Mock 데이터를 사용한다. 이 문서는 추천 계산, 장소 편집, 음식점 추가, 저장 일정 기능이 준비된 뒤 실제 ROUTA API로 전환하는 순서를 정리한다.
