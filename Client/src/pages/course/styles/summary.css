@@ -1,0 +1,71 @@
+/* ---------- 하단 요약과 재계산 버튼 ---------- */
+.summary-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) 210px;
+  align-items: stretch;
+  margin-top: 12px;
+  border: 1px solid var(--routa-border);
+  border-radius: 14px;
+  background: white;
+}
+
+.summary-stat {
+  padding: 18px 24px;
+}
+
+.summary-stat + .summary-stat {
+  border-left: 1px solid var(--routa-border);
+}
+
+.summary-stat span,
+.summary-stat strong {
+  display: block;
+}
+
+.summary-stat span {
+  margin-bottom: 7px;
+  color: var(--routa-muted);
+  font-size: 12px;
+}
+
+.summary-stat strong {
+  font-size: 19px;
+}
+
+.summary-recalculate {
+  align-self: center;
+  margin: 12px 16px;
+  padding: 13px 14px;
+  border: 0;
+  border-radius: 12px;
+  color: white;
+  background: var(--routa-brand);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* 변경: 서버 재계산 중에는 같은 요청이 중복 전송되지 않도록 버튼 상태를 명확히 표시합니다. */
+.summary-recalculate:disabled,
+.course-draft-notice button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.mock-guide {
+  margin: 14px 0 0;
+  text-align: right;
+  font-size: 11px;
+}
+
+/* 변경: 서버가 반환한 일정 제약 실패 사유는 줄바꿈을 보존해 장소별로 읽기 쉽게 표시합니다. */
+.course-edit-error {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border: 1px solid #f1bcc6;
+  border-radius: 10px;
+  color: #a82d43;
+  background: #fff4f6;
+  white-space: pre-line;
+  font-size: 13px;
+  line-height: 1.65;
+}

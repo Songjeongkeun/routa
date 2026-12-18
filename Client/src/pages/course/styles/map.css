@@ -1,0 +1,191 @@
+/* ---------- 지도와 추천 일정의 2열 레이아웃 ---------- */
+.course-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(410px, 0.98fr);
+  gap: 14px;
+}
+
+/* ---------- Kakao 지도·마커 영역 ---------- */
+.kakao-course-map {
+  position: relative;
+  min-height: 402px;
+  overflow: hidden;
+  border: 1px solid var(--routa-border);
+  border-radius: 14px;
+  background: #eef1f7;
+}
+
+.kakao-course-map__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.kakao-course-map__status,
+.kakao-course-map__error {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: min(330px, calc(100% - 32px));
+  padding: 14px 16px;
+  border-radius: 8px;
+  color: var(--routa-muted);
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 4px 14px rgb(6 17 43 / 14%);
+  text-align: center;
+  font-size: 13px;
+  transform: translate(-50%, -50%);
+}
+
+.kakao-course-map__error {
+  color: #a82d43;
+}
+
+.kakao-course-map__error p {
+  margin: 7px 0 0;
+  color: var(--routa-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* 변경: 지도 선의 색만으로 교통수단을 추측하지 않아도 되도록 고정 범례를 제공합니다. */
+.kakao-course-map__legend {
+  position: absolute;
+  z-index: 4;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  padding: 8px 10px;
+  border-radius: 9px;
+  color: #344263;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 2px 10px rgb(6 17 43 / 14%);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.kakao-course-map__legend span { display: inline-flex; gap: 4px; align-items: center; }
+.kakao-course-map__legend i { width: 18px; height: 4px; border-radius: 99px; background: #4f46e5; }
+.kakao-course-map__legend .legend-bus { background: #16a34a; }
+.kakao-course-map__legend .legend-walk { background: #f97316; }
+/* 변경: 환승·장소 연결 보정선은 실제 도보선과 같은 색이지만 점선으로 구분합니다. */
+.kakao-course-map__legend .legend-connector { background: repeating-linear-gradient(90deg, #f97316 0 5px, transparent 5px 8px); }
+.kakao-course-map__legend .legend-estimate { background: repeating-linear-gradient(90deg, #94a3b8 0 5px, transparent 5px 8px); }
+
+/* 변경: 지도는 S → 순번 → E 흐름을 먼저 보여 주고, 장소명은 선택했을 때만 펼쳐 복잡함을 줄입니다. */
+.kakao-course-map__order-guide {
+  position: absolute;
+  z-index: 4;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding: 7px 9px;
+  border: 1px solid rgb(220 227 242 / 92%);
+  border-radius: 999px;
+  color: #3a4868;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 2px 8px rgb(6 17 43 / 18%);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.kakao-course-map__order-guide strong {
+  display: grid;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 50%;
+  color: white;
+  font-size: 9px;
+}
+
+.kakao-course-map__order-guide b { color: #8996b2; font-size: 12px; }
+.map-order-guide__start { background: #14a38b; }
+.map-order-guide__visit { background: var(--routa-brand); }
+.map-order-guide__end { background: #e45a70; }
+
+/* Kakao CustomOverlay 내부의 클릭 가능한 일정 순번 마커입니다. */
+.kakao-map-stop-marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  color: var(--routa-text);
+  background: transparent;
+  font: inherit;
+  filter: drop-shadow(0 2px 4px rgb(6 17 43 / 25%));
+}
+
+.kakao-map-stop-marker__badge {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 3px solid white;
+  border-radius: 50%;
+  color: white;
+  background: var(--routa-brand);
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.kakao-map-stop-marker--start .kakao-map-stop-marker__badge { background: #14a38b; }
+.kakao-map-stop-marker--meal .kakao-map-stop-marker__badge { background: #f28b28; }
+.kakao-map-stop-marker--end .kakao-map-stop-marker__badge { background: #e45a70; }
+
+.kakao-map-stop-marker__detail {
+  display: none;
+  max-width: 155px;
+  padding: 7px 9px;
+  overflow: hidden;
+  border: 1px solid var(--routa-border);
+  border-radius: 999px;
+  color: #243250;
+  background: white;
+  font-size: 11px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kakao-map-stop-marker:hover .kakao-map-stop-marker__detail,
+.kakao-map-stop-marker:focus-visible .kakao-map-stop-marker__detail,
+.kakao-map-stop-marker--active .kakao-map-stop-marker__detail { display: block; }
+
+.kakao-map-stop-marker--active .kakao-map-stop-marker__badge {
+  width: 36px;
+  height: 36px;
+  outline: 4px solid rgb(76 60 244 / 20%);
+  transform: scale(1.05);
+}
+
+.kakao-map-stop-marker--start.kakao-map-stop-marker--active .kakao-map-stop-marker__badge { outline-color: rgb(20 163 139 / 20%); }
+.kakao-map-stop-marker--meal.kakao-map-stop-marker--active .kakao-map-stop-marker__badge { outline-color: rgb(242 139 40 / 24%); }
+.kakao-map-stop-marker--end.kakao-map-stop-marker--active .kakao-map-stop-marker__badge { outline-color: rgb(228 90 112 / 22%); }
+
+/* 변경: 각 장소 사이의 가장 긴 이동 선 중앙에 진행 방향을 표시해 선의 순서를 보완합니다. */
+.kakao-map-route-arrow {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 2px solid white;
+  border-radius: 50%;
+  color: var(--route-arrow-color, var(--routa-brand));
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 1px 5px rgb(6 17 43 / 24%);
+  font-size: 12px;
+  line-height: 1;
+  pointer-events: none;
+}

@@ -1,0 +1,170 @@
+/* 추천 결과 시안의 색과 밀도를 반영한 화면 전용 토큰입니다. */
+:root {
+  --routa-navy: #06112b;
+  --routa-brand: #4c3cf4;
+  --routa-brand-soft: #f0ecff;
+  --routa-success: #00bfa5;
+  --routa-success-soft: #e0f8f4;
+  --routa-bg: #f8f9fd;
+  --routa-border: #dce3f2;
+  --routa-muted: #7180a0;
+  --routa-text: #101d3a;
+  --routa-danger: #df3d58;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* ---------- 페이지 제목과 상단 동작 ---------- */
+.course-result-page {
+  min-height: 100vh;
+  color: var(--routa-text);
+  background: var(--routa-bg);
+  font-family: "Noto Sans KR", sans-serif;
+}
+
+.course-content {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px 28px 48px;
+}
+
+/* 변경: API 조회 중이거나 결과를 찾지 못했을 때 결과 카드 대신 읽기 쉬운 상태 메시지를 표시합니다. */
+.course-result-status {
+  min-height: 360px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  color: var(--routa-muted);
+  text-align: center;
+}
+
+.course-result-status p { margin: 0; }
+
+.course-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.breadcrumb {
+  margin: 0 0 14px;
+  color: var(--routa-brand);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.course-title-row h1 {
+  margin: 0;
+  letter-spacing: -0.04em;
+  font-size: clamp(25px, 2.2vw, 31px);
+  line-height: 1.35;
+}
+
+.course-subtitle,
+.mock-guide {
+  color: var(--routa-muted);
+  font-size: 13px;
+}
+
+.course-subtitle {
+  margin: 5px 0 0;
+}
+
+/* 변경: 세 코스 중 일부만 성공했을 때도 결과를 계속 사용할 수 있다는 안내를 강조합니다. */
+.course-partial-notice {
+  margin: 14px 0 0;
+  padding: 11px 14px;
+  border: 1px solid #c9bfff;
+  border-radius: 10px;
+  color: #4939a7;
+  background: #f4f1ff;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* 변경: 편집 내용은 아직 서버 시간표에 반영되지 않았다는 점과, 되돌릴 수 있는 동작을 함께 안내합니다. */
+.course-draft-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 14px 0 0;
+  padding: 13px 15px;
+  border: 1px solid #c9bfff;
+  border-radius: 12px;
+  color: #4939a7;
+  background: #f4f1ff;
+}
+
+.course-draft-notice strong {
+  font-size: 14px;
+}
+
+.course-draft-notice p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.course-draft-notice button {
+  flex: none;
+  padding: 8px 10px;
+  border: 1px solid #a89cf7;
+  border-radius: 8px;
+  color: #4939a7;
+  background: white;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.course-title-actions {
+  display: flex;
+  flex: none;
+  gap: 12px;
+  padding-top: 20px;
+}
+
+.button {
+  min-width: 138px;
+  padding: 11px 20px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.button--primary {
+  color: white;
+  background: var(--routa-brand);
+  box-shadow: 0 5px 10px rgb(76 60 244 / 16%);
+}
+
+.button--secondary {
+  border-color: var(--routa-brand);
+  color: var(--routa-brand);
+  background: white;
+}
+
+.button--danger {
+  color: white;
+  background: var(--routa-danger);
+}
+
+.button--small {
+  min-width: auto;
+  padding: 8px 12px;
+  font-size: 13px;
+}
