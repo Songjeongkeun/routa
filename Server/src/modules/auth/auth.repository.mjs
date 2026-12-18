@@ -91,7 +91,7 @@ export async function createOAuthUser({ email, nickname, provider, providerUserI
  */
 export async function createRefreshToken({ userId, tokenHash, expiresAt }) {
   const result = await query(
-    `INSERT INTO refresh_tokens (user_id, token_hash, expires_at)
+    `INSERT INTO public."REFRESH_TOKENS" (user_id, token_hash, expires_at)
      VALUES ($1, $2, $3)
      RETURNING refresh_token_id, user_id, expires_at, created_at`,
     [userId, tokenHash, expiresAt],
@@ -106,7 +106,7 @@ export async function createRefreshToken({ userId, tokenHash, expiresAt }) {
  */
 export async function consumeRefreshToken( tokenHash ) {
   const result = await query(
-    `DELETE FROM public.refresh_tokens rt
+    `DELETE FROM public."REFRESH_TOKENS" rt
 USING public."USER" u
     WHERE rt.token_hash = $1 
       AND rt.expires_at > CURRENT_TIMESTAMP
@@ -132,7 +132,7 @@ export async function reactivateUser(userId) {
  */
 export async function revokeRefreshToken(tokenHash) {
   const result = await query(
-    `DELETE FROM public.refresh_tokens
+    `DELETE FROM public."REFRESH_TOKENS"
      WHERE token_hash = $1
      RETURNING refresh_token_id`,
     [tokenHash],
