@@ -1,9 +1,32 @@
+# 환경 변수: 실제 키는 .env에만 둡니다. 예시 파일(.env.example)은 저장소에 올립니다.
 .env
+.env.*
+!.env.example
+
+# 패키지와 빌드 결과
 **/node_modules/
 **/dist/
+
+# 로그
 *.log
+npm-debug.log*
+
+# 운영체제·편집기
 .DS_Store
 .idea/
 .vscode/
-.env.example
+
+# 개인 개발 도구 설정
+.claude/launch.json
+.claude/settings.local.json
+
+# Office 임시 파일(문서를 열면 생기는 잠금 파일)
+~$*
+
+# 사용자가 올린 프로필 이미지 (폴더만 유지)
+Server/public/uploads/**
+!Server/public/uploads/profiles/
+!Server/public/uploads/profiles/.gitkeep
+
+# 개인 메모
 notes/

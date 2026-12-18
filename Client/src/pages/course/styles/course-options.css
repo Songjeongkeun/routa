@@ -1,0 +1,81 @@
+/* ---------- 상단 추천 코스 카드 ---------- */
+.course-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin: 10px 0 14px;
+}
+
+.course-option {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  gap: 13px;
+  align-items: center;
+  min-height: 72px;
+  padding: 13px 18px;
+  border: 1px solid var(--routa-border);
+  border-radius: 13px;
+  color: var(--routa-text);
+  text-align: left;
+  background: white;
+}
+
+.course-option--selected {
+  border-color: var(--routa-success);
+  background: var(--routa-success-soft);
+}
+
+.course-option__icon {
+  display: grid;
+  width: 43px;
+  height: 43px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f4f5fb;
+  font-size: 20px;
+}
+
+.course-option--selected .course-option__icon {
+  background: #effcf9;
+}
+
+.course-option__title,
+.course-option__description {
+  display: block;
+}
+
+.course-option__title {
+  margin-bottom: 5px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.course-option__description {
+  color: var(--routa-muted);
+  font-size: 12px;
+}
+
+.course-option__right {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+}
+
+.course-option__selected-label {
+  display: grid;
+  width: 21px;
+  height: 21px;
+  place-items: center;
+  border-radius: 50%;
+  color: white;
+  background: var(--routa-success);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.course-option__arrow {
+  color: #30405f;
+  font-size: 28px;
+  font-weight: 300;
+  line-height: 1;
+}
