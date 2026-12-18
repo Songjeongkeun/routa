@@ -1,0 +1,59 @@
+{
+  "note": "시나리오마다 recordedAt·gitCommit·routeSectionRowsBefore가 실행 시점의 값입니다.",
+  "lastRunAt": "2026-12-18T05:14:49.268Z",
+  "lastRunDeletedPlanIds": [
+    69,
+    70
+  ],
+  "routeSectionRowsAfterLastRun": 2257,
+  "scenarios": [
+    {
+      "name": "A_5곳_점심근처_평일",
+      "recordedAt": "2026-12-18T05:15:24.080Z",
+      "gitCommit": "0c83bc9",
+      "routeSectionRowsBefore": 2257,
+      "mode": "replay",
+      "outcome": "SUCCEEDED",
+      "courses": 3,
+      "failedCourses": 0,
+      "durationMs": 29322,
+      "dbQueries": 165,
+      "http": {
+        "total": 0,
+        "byHost": {}
+      }
+    },
+    {
+      "name": "B_4곳_점심저녁_주말_당산역",
+      "recordedAt": "2026-12-18T05:09:43.985Z",
+      "gitCommit": "0c83bc9",
+      "routeSectionRowsBefore": 2257,
+      "mode": "replay",
+      "outcome": "ERROR_502",
+      "courses": 0,
+      "failedCourses": 0,
+      "durationMs": 4353,
+      "dbQueries": 31,
+      "http": {
+        "total": 0,
+        "byHost": {}
+      }
+    },
+    {
+      "name": "C_반려동물_3곳",
+      "recordedAt": "2026-12-18T05:15:28.249Z",
+      "gitCommit": "0c83bc9",
+      "routeSectionRowsBefore": 2257,
+      "mode": "replay",
+      "outcome": "ERROR_422",
+      "courses": 0,
+      "failedCourses": 0,
+      "durationMs": 3099,
+      "dbQueries": 20,
+      "http": {
+        "total": 0,
+        "byHost": {}
+      }
+    }
+  ]
+}

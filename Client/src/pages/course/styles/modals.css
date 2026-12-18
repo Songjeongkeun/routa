@@ -1,0 +1,127 @@
+/* ---------- Modal, Drawer ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(6 17 43 / 48%);
+}
+
+.modal-backdrop {
+  z-index: 20;
+}
+
+.confirm-modal {
+  width: min(420px, calc(100vw - 32px));
+  padding: 28px;
+  border-radius: 16px;
+  background: white;
+  text-align: center;
+}
+
+.confirm-modal p {
+  color: var(--routa-muted);
+  font-size: 14px;
+}
+
+.confirm-modal h2 {
+  margin-top: 0;
+}
+
+.confirm-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.place-drawer {
+  position: fixed;
+  z-index: 15;
+  top: 0;
+  right: 0;
+  width: min(460px, 100vw);
+  height: 100vh;
+  padding: 28px;
+  overflow-y: auto;
+  background: white;
+  box-shadow: -8px 0 30px rgb(6 17 43 / 18%);
+}
+
+.place-drawer__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.place-drawer__header h2 {
+  margin: 0;
+}
+
+.drawer-close {
+  color: var(--routa-muted);
+}
+
+.place-search-input {
+  width: 100%;
+  margin: 24px 0 16px;
+  padding: 13px 14px;
+  border: 1px solid var(--routa-border);
+  border-radius: 10px;
+}
+
+.place-candidate-list {
+  display: grid;
+  gap: 12px;
+}
+
+.place-candidate-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px;
+  border: 1px solid var(--routa-border);
+  border-radius: 12px;
+}
+
+.place-candidate-card h3 {
+  margin: 8px 0;
+}
+
+.place-candidate-card p,
+.place-candidate-card small {
+  color: var(--routa-muted);
+  font-size: 13px;
+}
+
+.place-kind {
+  color: var(--routa-success);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* 변경: 저장 전 제목을 확인·수정할 수 있게 기존 확인 모달 안에 입력 필드를 추가합니다. */
+.save-itinerary-label {
+  display: block;
+  margin-top: 18px;
+  color: var(--routa-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.save-itinerary-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  margin-top: 7px;
+  padding: 0 11px;
+  border: 1px solid var(--routa-border);
+  border-radius: 8px;
+  color: var(--routa-text);
+  font: inherit;
+}
+
+.save-itinerary-input:focus {
+  outline: 2px solid #a5b4fc;
+  outline-offset: 1px;
+}
