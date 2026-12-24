@@ -32,6 +32,7 @@ cp .env.example .env
 | `KAKAO_REST_API_KEY`, `KAKAO_CALLBACK_URL` | Kakao OAuth 및 지역 검색 설정 |
 | `VITE_KAKAO_APP_KEY` | 브라우저에서 사용하는 Kakao Map JavaScript 키 |
 | `ODSAY_SERVER_API_KEY` | 서버에서 사용하는 ODsay 대중교통 API 키 |
+| `GOOGLE_PLACES_API_KEY` | 관리자 장소 수집에서 사용하는 Google Places API 키. 수집을 실행하지 않으면 없어도 된다 |
 
 `KAKAO_CLIENT_SECRET`, `CORS_ALLOWED_ORIGINS`, `COOKIE_SECURE`는 배포 또는 OAuth 테스트 환경에 따라 추가 설정한다. OAuth 제공자 콘솔에 등록하는 콜백 주소는 `.env`의 콜백 주소와 정확히 일치해야 한다.
 

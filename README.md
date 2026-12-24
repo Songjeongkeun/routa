@@ -16,6 +16,7 @@
   <img alt="Express" src="https://img.shields.io/badge/Express-222222?style=flat-square&logo=express&logoColor=white">
   <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169A1?style=flat-square&logo=postgresql&logoColor=white">
   <img alt="Kakao Maps" src="https://img.shields.io/badge/Kakao_Maps-FEE500?style=flat-square&logo=kakao&logoColor=222222">
+  <img alt="Google Places" src="https://img.shields.io/badge/Google_Places-4285F4?style=flat-square&logo=googlemaps&logoColor=white">
   <img alt="ODsay" src="https://img.shields.io/badge/ODsay-176B64?style=flat-square">
 </p>
 
@@ -98,7 +99,7 @@ ROUTA는 장소마다 도착 시각과 출발 시각을 계산해 계획한 시�
 | 데이터베이스 | PostgreSQL, pg | 장소, 여행 계획, 코스별 이동 구간과 일정 저장 |
 | 인증 | JWT, bcrypt, Google·Kakao OAuth | 회원 인증과 소셜 로그인 |
 | 지도·교통 | Kakao Maps, Kakao Local, ODsay | 장소 검색, 이동 경로 조회, 지도 표시 |
-| 관광 정보 | 한국관광공사 TourAPI | 관광지 정보 제공 |
+| 장소 정보 | Google Places | 장소별 영업시간, 휴무일, 평점, 사진 수집 |
 
 ## 관련 문서
 
